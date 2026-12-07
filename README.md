@@ -74,6 +74,18 @@ year as their key, so rerunning the loader updates the same rows.
 uv run --env-file .env python -m intelligent_enterprise_benchmark.04_store_financials
 ```
 
+### Quantitative benchmark report
+
+Read the PostgreSQL tables and generate company comparisons, peer averages,
+and charts for each fiscal year and the full period.
+
+```powershell
+uv run --env-file .env python -m intelligent_enterprise_benchmark.07_quantitative_benchmark
+```
+
+The report and its two PNG charts are saved in
+`src/data/processed/quantitative_benchmark/`.
+
 ## Quantitative Benchmarking
 
 ### Raw Financial Metrics
@@ -105,6 +117,44 @@ uv run --env-file .env python -m intelligent_enterprise_benchmark.04_store_finan
 | AI Adoption | AI-powered products, generative AI initiatives, AI infrastructure and strategic investments |
 | Process Automation | Internal workflow automation, intelligent automation, productivity improvements and operational efficiency initiatives |
 | Digital Transformation | Cloud adoption, infrastructure modernization, enterprise digitalization and technology partnerships |
+
+### Retrieve evidence from the filings
+
+Build the local Chroma index from page-marked `.markdown` exports. Stage 05
+creates these exports from Docling's layout and page information, then
+embeds Markdown narrative excerpts. The first run downloads the MiniLM
+embedding model. Unchanged Markdown files reuse their indexed chunks.
+
+```powershell
+uv run python -m intelligent_enterprise_benchmark.05_retrieve_evidence index
+```
+
+Search a criterion or pass your own text with `--query`.
+
+```powershell
+uv run python -m intelligent_enterprise_benchmark.05_retrieve_evidence search --criterion ai-adoption --company microsoft --year 2026 --limit 5
+```
+
+The results include excerpts, the original PDF path, and one-based PDF page
+numbers. Search each company and year separately when collecting evidence for
+a comparison. Chroma keeps the index and model under `src/data/processed/chroma`.
+
+### Analyze qualitative evidence
+
+Stage 06 retrieves five excerpts for each criterion and sends the three
+groups to the configured OpenRouter model. It asks for findings based only
+on the excerpts supplied for each criterion and validates the model's
+citation IDs. It saves the findings and PDF page references to
+`src/data/processed/qualitative_benchmark/<company>/FY<year>.json`. A single
+`qualitative_findings.md` in the same output directory lists each answer
+with links to its cited PDF pages.
+
+```powershell
+uv run --env-file .env python -m intelligent_enterprise_benchmark.06_qualitative_benchmark
+```
+
+Use `--company` or `--year` to run a subset. Cached findings are reused when
+the evidence and model are unchanged.
 
 ## Benchmarking Methodology
 
