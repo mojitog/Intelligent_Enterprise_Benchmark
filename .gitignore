@@ -1,0 +1,29 @@
+# Local Python environments and dependency caches
+/.venv/
+/.uv-cache/
+
+# Python bytecode and tooling caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+/htmlcov/
+
+# Build artifacts
+/build/
+/dist/
+*.egg-info/
+
+# Local environment settings
+.env
+.env.*
+!.env.example
+
+# Generated Docling exports
+/src/data/processed/
+
+# OS metadata
+.DS_Store
+Thumbs.db
