@@ -11,7 +11,7 @@ The system combines structured financial data extraction, quantitative analysis,
 ## Dataset
 
 - **Target company:** Microsoft
-- **Competitors:** Oracle, IBM, NVIDIA
+- **Competitors:** Oracle, NVIDIA
 - **Reporting periods:** FY2025 and FY2026
 - **Document format:** PDF
 - **Data sources:** Public annual reports and SEC filings
@@ -22,7 +22,9 @@ Public documents from Microsoft are used to simulate internal company documents.
 
 ## PDF ingestion
 
-Run `uv run intelligent-enterprise-benchmark` from the repository root.
+Run `uv run python -m intelligent_enterprise_benchmark.01_ingest` from the
+repository root. The `uv run intelligent-enterprise-benchmark` command also
+runs this step.
 Docling extracts text and tables from each PDF in `src/data/raw/<company>/`
 and writes matching `.json` and `.md` files to `src/data/processed/<company>/`.
 JSON also includes PDF properties, page count, and Docling page provenance.
@@ -32,6 +34,45 @@ text-based filings.
 An existing JSON file skips PDF conversion. If Markdown is missing, it is
 regenerated from the cached JSON. Delete a PDF's processed JSON to reparse
 that PDF after replacing it.
+
+Run `uv run python -m intelligent_enterprise_benchmark.02_filter_tables` to
+select candidate financial tables from the Docling JSON. The filter writes
+`src/data/processed/tables/<company>/FY<year>.json` using the fiscal year
+stated on the filing cover. Each export includes the original table rows,
+page references, matched labels, and inputs that may support KPI calculations.
+The filter reuses an export when the source JSON and filter code are unchanged.
+An empty export means that no table in the source matched the filter.
+
+## Financial extraction
+
+Fill in `OPENROUTER_API_KEY` in the local, Git-ignored `.env` file. If the file
+is missing, copy `.env.example` to `.env` first. The default model is
+`nvidia/nemotron-3-ultra-550b-a55b:free`, called through LangChain's
+`ChatOpenRouter` integration.
+
+Try a single company-year before running the full batch.
+
+```powershell
+uv run --env-file .env python -m intelligent_enterprise_benchmark.03_extract_financials --company oracle --year 2026
+```
+
+Omit the two filters to process all company-years. Validated results and source
+references are written to
+`src/data/processed/extracted_metrics_and_KPIs/<company>/FY<year>.json`.
+Python calculates the KPIs from the extracted figures. Missing figures remain
+null, and successful results are reused while the inputs and model stay the same.
+
+## PostgreSQL storage
+
+Set `DATABASE_URL` in `.env` to an existing PostgreSQL database using the
+format in `.env.example`. The loader creates two tables in that database.
+`financial_metrics` stores the currency and six raw metrics.
+`financial_kpis` stores the six percentages. Both use company name and fiscal
+year as their key, so rerunning the loader updates the same rows.
+
+```powershell
+uv run --env-file .env python -m intelligent_enterprise_benchmark.04_store_financials
+```
 
 ## Quantitative Benchmarking
 

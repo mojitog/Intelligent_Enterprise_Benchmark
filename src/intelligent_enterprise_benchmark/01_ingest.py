@@ -2,26 +2,15 @@ import argparse
 import json
 import logging
 from pathlib import Path
-from tempfile import NamedTemporaryFile
+
+from ._files import write_atomic
 
 
 LOGGER = logging.getLogger(__name__)
 
 
-def write_atomic(path: Path, content: str) -> None:
-    with NamedTemporaryFile(
-        mode="w", encoding="utf-8", dir=path.parent, delete=False
-    ) as stream:
-        temporary_path = Path(stream.name)
-        try:
-            stream.write(content)
-            stream.close()
-            temporary_path.replace(path)
-        finally:
-            temporary_path.unlink(missing_ok=True)
-
-
 def make_converter():
+    # Import Docling only when there is a PDF to convert.
     from docling.datamodel.base_models import InputFormat
     from docling.datamodel.pipeline_options import PdfPipelineOptions
     from docling.document_converter import DocumentConverter, PdfFormatOption
@@ -56,6 +45,7 @@ def export_pdf(converter, pdf: Path, json_path: Path, markdown_path: Path) -> No
         }
 
     payload = {"metadata": metadata, "document": result.document.export_to_dict()}
+    # Write JSON last so it only marks a completed export as cached.
     write_atomic(markdown_path, result.document.export_to_markdown())
     write_atomic(json_path, json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
 
@@ -76,8 +66,8 @@ def main() -> int:
     failures = 0
     for pdf in sources:
         output_dir = args.processed_dir / pdf.parent.name
-        json_path = output_dir / pdf.with_suffix(".json").name
-        markdown_path = output_dir / pdf.with_suffix(".md").name
+        json_path = output_dir / f"{pdf.stem}.json"
+        markdown_path = output_dir / f"{pdf.stem}.md"
         try:
             if json_path.is_file():
                 if not markdown_path.is_file():
@@ -99,3 +89,7 @@ def main() -> int:
             LOGGER.exception("Failed to process %s", pdf)
 
     return int(failures > 0)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
