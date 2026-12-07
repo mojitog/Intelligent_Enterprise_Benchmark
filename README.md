@@ -11,14 +11,27 @@ The system combines structured financial data extraction, quantitative analysis,
 ## Dataset
 
 - **Target company:** Microsoft
-- **Competitors:** Oracle, IBM, Salesforce
-- **Reporting periods:** FY2024 and FY2025
+- **Competitors:** Oracle, IBM, NVIDIA
+- **Reporting periods:** FY2025 and FY2026
 - **Document format:** PDF
 - **Data sources:** Public annual reports and SEC filings
 - **Accounting standard:** US GAAP
 - **Currency:** USD
 
 Public documents from Microsoft are used to simulate internal company documents.
+
+## PDF ingestion
+
+Run `uv run intelligent-enterprise-benchmark` from the repository root.
+Docling extracts text and tables from each PDF in `src/data/raw/<company>/`
+and writes matching `.json` and `.md` files to `src/data/processed/<company>/`.
+JSON also includes PDF properties, page count, and Docling page provenance.
+The first conversion may download Docling's models. OCR is disabled for these
+text-based filings.
+
+An existing JSON file skips PDF conversion. If Markdown is missing, it is
+regenerated from the cached JSON. Delete a PDF's processed JSON to reparse
+that PDF after replacing it.
 
 ## Quantitative Benchmarking
 

@@ -1,2 +1,3 @@
-def main() -> None:
-    print("Hello from intelligent-enterprise-benchmark!")
+from .ingest import main
+
+__all__ = ["main"]
