@@ -167,6 +167,31 @@ the evidence and model are unchanged.
 - Identify financial and strategic performance gaps.
 - Generate an evidence-based benchmarking report with source citations.
 
+## Generate both reports with one API call
+
+Start the local server from the project root in PowerShell.
+
+```powershell
+uv run --env-file .env python -m intelligent_enterprise_benchmark.api
+```
+
+Open [FastAPI Swagger UI](http://127.0.0.1:8000/docs), expand `POST /reports`,
+select **Try it out**, then **Execute**. You can also use PowerShell in a second terminal.
+
+```powershell
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/reports -ContentType application/json -Body '{}'
+```
+
+Each request runs stages 06 and 07 using the existing stage 05 Chroma index
+and PostgreSQL data. Refresh these inputs first when adding filings. Set
+`DATABASE_URL` and `OPENROUTER_API_KEY` in `.env`. Stage 06 reuses matching
+cached findings and may incur OpenRouter charges for new or changed inputs.
+Stage 07 also regenerates both charts.
+
+The request waits for both stages and returns their local Markdown paths.
+HTTP 500 indicates at least one failure. Check the JSON response for each
+stage and the server terminal for details. Concurrent requests return HTTP 409.
+
 ## Expected Output
 
 An automatically generated benchmarking report containing:

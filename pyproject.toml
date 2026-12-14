@@ -10,12 +10,14 @@ requires-python = ">=3.13"
 dependencies = [
     "chromadb>=1,<2",
     "docling>=2,<3",
+    "fastapi>=0.168.0",
     "langchain-openrouter>=0.3,<0.4",
     "matplotlib>=3.9,<4",
     "psycopg[binary]>=3.2,<4",
     "pydantic>=2.14.4",
     "pypdf>=6,<7",
     "sqlalchemy>=2,<3",
+    "uvicorn>=0.56.0",
 ]
 
 [project.scripts]
