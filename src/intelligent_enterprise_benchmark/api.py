@@ -1,7 +1,9 @@
 """Local HTTP entry point for the two benchmark generators."""
 
+import logging
 import subprocess
 import sys
+from importlib import import_module
 from pathlib import Path
 from threading import Lock
 
@@ -10,6 +12,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+export_pdf = import_module(".08_generate_pdf", __package__).export_pdf
 app = FastAPI(title="Intelligent Enterprise Benchmark")
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 
@@ -33,6 +36,11 @@ def generate_reports() -> dict:
                 results[name] = {"error": "Generation failed. Check the server console."}
             else:
                 results[name] = {"path": path.as_posix()}
+                try:
+                    results[name]["pdf"] = export_pdf(path).as_posix()
+                except Exception:
+                    logging.exception("PDF export failed for %s", path)
+                    results[name]["error"] = "PDF export failed. Check the server console."
         except subprocess.TimeoutExpired:
             results[name] = {"error": "Generation exceeded one hour."}
         except OSError:

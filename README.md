@@ -188,7 +188,12 @@ and PostgreSQL data. Refresh these inputs first when adding filings. Set
 cached findings and may incur OpenRouter charges for new or changed inputs.
 Stage 07 also regenerates both charts.
 
-The request waits for both stages and returns their local Markdown paths.
+Stage 08 exports each successful report to the project root under
+`results/qualitative_findings.pdf` and `results/quantitative_benchmark.pdf`.
+The response includes the Markdown `path` and `pdf` path for each report.
+To rebuild only the PDFs from existing Markdown and charts, run
+`uv run python -m intelligent_enterprise_benchmark.08_generate_pdf`.
+
 HTTP 500 indicates at least one failure. Check the JSON response for each
 stage and the server terminal for details. Concurrent requests return HTTP 409.
 

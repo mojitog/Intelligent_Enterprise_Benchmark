@@ -115,7 +115,10 @@ def write_report(output_dir: Path) -> None:
         for criterion, title in CRITERION_TITLES.items():
             finding = result["findings"][criterion]
             status = finding["status"].replace("_", " ").capitalize()
-            lines.extend(["", f"### {title}", "", f"**{status}**", "", finding["answer"], ""])
+            lines.extend(["", f"### {title}", "", f"**{status}**"])
+            if finding["status"] == "insufficient_evidence":
+                continue
+            lines.extend(["", finding["answer"], ""])
             by_id = {chunk["id"]: chunk for chunk in evidence[criterion]}
             if not finding["citations"]:
                 lines.append("The model cited no excerpts.")
