@@ -110,8 +110,6 @@ def write_report(output_dir: Path) -> None:
     for path in sorted(output_dir.glob("*/FY*.json")):
         result = json.loads(path.read_bytes())
         evidence = result["evidence"]
-        if not all("source_markdown" in chunk for chunks in evidence.values() for chunk in chunks):
-            continue
         company = COMPANY_NAMES.get(result["company"], result["company"])
         lines.extend(["", f"## {company} FY{result['fiscal_year']}"])
         for criterion, title in CRITERION_TITLES.items():
